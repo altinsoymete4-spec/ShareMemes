@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ShareMemes - Giriş Yap</title>
+
+    <!-- İçerik Güvenlik Politikası (CSP) - XSS ve yetkisiz kaynaklara karşı koruma -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https: http:; connect-src 'self';">
+
+    <!-- Mobil Uygulama / PWA Meta Etiketleri -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ShareMemes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000" id="theme-color-meta">
+
+    <!-- Dinamik Inline Web App Manifest (JavaScript ile doldurulacak) -->
+    <link rel="manifest" id="dynamic-manifest">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        logo: ['Space Grotesk', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes heartBurst {
+            0% { transform: scale(0); opacity: 0; }
+            15% { transform: scale(1.2); opacity: 1; }
+            30% { transform: scale(0.95); opacity: 1; }
+            45% { transform: scale(1); opacity: 1; }
+            80% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .animate-heart-burst {
+            animation: heartBurst 0.8s ease-out forwards;
+        }
+        .sm-blue { background-color: #0095f6; }
+        .sm-blue:hover { background-color: #1877f2; }
+        .sm-gradient-text {
+            background: linear-gradient(135deg, #0095f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-white text-zinc-900 dark:bg-black dark:text-zinc-100 transition-colors duration-200 antialiased overflow-x-hidden">
+
+    <!-- ==================== GİRİŞ / KAYIT EKRANI (AUTH) ==================== -->
+    <div id="auth-screen" class="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-black px-4 py-8">
+        <div class="w-full max-w-[380px] space-y-3">
+            <!-- Ana Kart -->
+            <div class="bg-white dark:bg-zinc-950 border border-gray-300 dark:border-zinc-800 px-8 py-9 rounded-xl shadow-sm flex flex-col items-center">
+                <div class="flex items-center gap-2 mb-6 select-none">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow">
+                        <i data-lucide="laugh" class="w-5 h-5"></i>
+                    </div>
+                    <h1 class="font-logo text-3xl font-bold tracking-tight sm-gradient-text">ShareMemes</h1>
+                </div>
+
+                <!-- Giriş Formu -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="w-full space-y-2.5">
+                    <input type="text" id="login-username" placeholder="Kullanıcı adı" required autocomplete="username"
+                        class="w-full text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-500">
+                    <input type="password" id="login-password" placeholder="Şifre" required autocomplete="current-password"
+                        class="w-full text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-500">
+                    <button type="submit" id="login-submit-btn" class="w-full mt-2 py-2 rounded-lg text-sm font-semibold text-white sm-blue transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        Giriş yap
+                    </button>
+                </form>
+
+                <!-- Kayıt Formu -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="w-full space-y-2.5 hidden">
+                    <p class="text-center text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
+                        Topluluğa katıl, en iyi meme'leri ve anları güvenle paylaş.
+                    </p>
+                    <input type="text" id="reg-fullname" placeholder="Adı Soyadı" required maxlength="50"
+                        class="w-full text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-500">
+                    <input type="text" id="reg-username" placeholder="Kullanıcı adı (boşluksuz)" required pattern="^[a-zA-Z0-9._-]{3,24}$" title="3-24 karakter, sadece harf, rakam, nokta, alt çizgi veya tire"
+                        class="w-full text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-500">
+                    <input type="password" id="reg-password" placeholder="Şifre (en az 6 karakter)" required minlength="6" autocomplete="new-password"
+                        class="w-full text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-500">
+
+                    <!-- Zorunlu Yasal Onay Kutusu (KVKK & 5651) -->
+                    <label class="flex items-start gap-2 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="reg-legal-check" required class="mt-0.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        <span class="text-[11px] text-gray-600 dark:text-gray-400 leading-tight">
+                            <button type="button" onclick="openLegalModal('kvkk')" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">KVKK Aydınlatma Metni</button>,
+                            <button type="button" onclick="openLegalModal('privacy')" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">Gizlilik Politikası</button> ve
+                            <button type="button" onclick="openLegalModal('terms')" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">Kullanım Koşulları</button>'nı okudum, kabul ediyorum (18 yaşından büyüğüm / yasal içerik sorumluluğu bana aittir).
+                        </span>
+                    </label>
+
+                    <button type="submit" class="w-full mt-1 py-2 rounded-lg text-sm font-semibold text-white sm-blue transition-colors">
+                        Kaydol
+                    </button>
+                </form>
+
+                <!-- Hata / Kilit Mesajı -->
+                <p id="auth-error" class="text-xs text-red-500 text-center mt-4 hidden font-medium"></p>
+
+                <!-- Güvenlik Rozeti -->
+                <div class="mt-6 flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-full">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>SHA-256 & XSS Korumalı Yerel Oturum</span>
+                </div>
+            </div>
+
+            <!-- Geçiş Kartı -->
+            <div class="bg-white dark:bg-zinc-950 border border-gray-300 dark:border-zinc-800 rounded-xl py-4 text-center text-sm shadow-sm">
+                <span id="auth-switch-text">Hesabın yok mu?</span>
+                <button onclick="toggleAuthMode()" id="auth-switch-btn" class="text-[#0095f6] font-semibold ml-1 hover:underline">Kaydol</button>
+            </div>
+
+            <!-- Alt Yasal & Araç Linkleri -->
+            <div class="pt-3 flex flex-wrap justify-center gap-x-3 gap-y-2 text-[11px] text-gray-500">
+                <button onclick="openLegalModal('kvkk')" class="hover:underline">KVKK</button>
+                <button onclick="openLegalModal('privacy')" class="hover:underline">Gizlilik Politikası</button>
+                <button onclick="openLegalModal('terms')" class="hover:underline">Kullanım Koşulları</button>
+                <button onclick="openLegalModal('contact5651')" class="hover:underline">Uyar-Kaldır (5651)</button>
+                <button onclick="openInstallModal()" class="hover:underline text-blue-500 font-medium">Telefona Kur</button>
+                <button onclick="toggleDarkMode()" class="hover:underline">Tema</button>
+            </div>
+            <p class="text-center text-[11px] text-gray-400">© 2026 ShareMemes</p>
+        </div>
+    </div>
+
+    <!-- ==================== ANA UYGULAMA (GİRİŞ YAPILINCA) ==================== -->
+    <div id="app-shell" class="hidden min-h-screen">
+
+        <!-- MASAÜSTÜ SOL YAN MENÜ -->
+        <aside class="hidden md:flex flex-col fixed left-0 top-0 h-screen w-20 lg:w-64 border-r border-gray-200 dark:border-zinc-800 bg-white dark:bg-black px-3 py-6 z-40">
+            <div class="px-3 mb-8 flex items-center justify-center lg:justify-start gap-2.5 cursor-pointer" onclick="switchTab('home')">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center text-white flex-shrink-0">
+                    <i data-lucide="laugh" class="w-5 h-5"></i>
+                </div>
+                <span class="font-logo text-2xl font-bold tracking-tight sm-gradient-text hidden lg:block">ShareMemes</span>
+            </div>
+
+            <nav class="flex-1 space-y-1">
+                <button onclick="switchTab('home')" id="nav-desk-home" class="nav-btn w-full flex items-center gap-4 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors font-bold">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                    <span class="hidden lg:inline text-[15px]">Ana Sayfa</span>
+                </button>
+                <button onclick="switchTab('explore')" id="nav-desk-explore" class="nav-btn w-full flex items-center gap-4 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                    <span class="hidden lg:inline text-[15px]">Keşfet</span>
+                </button>
+                <button onclick="openCreateModal()" class="w-full flex items-center gap-4 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors">
+                    <i data-lucide="plus-square" class="w-6 h-6"></i>
+                    <span class="hidden lg:inline text-[15px]">Oluştur</span>
+                </button>
+                <button onclick="switchTab('profile')" id="nav-desk-profile" class="nav-btn w-full flex items-center gap-4 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors">
+                    <img id="sidebar-avatar" src="" class="w-6 h-6 rounded-full object-cover border border-gray-300 dark:border-zinc-700" alt="Profil">
+                    <span class="hidden lg:inline text-[15px]">Profil</span>
+                </button>
+            </nav>
+
+            <!-- Alt Araçlar (Wake Lock, PWA, Yasal, Tema, Çıkış) -->
+            <div class="pt-4 border-t border-gray-200 dark:border-zinc-800 space-y-1">
+                <button onclick="toggleWakeLock()" id="desk-wakelock-btn" class="w-full flex items-center justify-between p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors text-gray-600 dark:text-gray-400" title="Ekranı Açık Tut">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="sun-medium" class="w-5 h-5" id="desk-wakelock-icon"></i>
+                        <span class="hidden lg:inline text-xs font-medium">Ekranı Açık Tut</span>
+                    </div>
+                    <span id="desk-wakelock-badge" class="hidden lg:inline text-[10px] px-2 py-0.5 rounded-full bg-gray-200 dark:bg-zinc-800">Kapalı</span>
+                </button>
+                <button onclick="openInstallModal()" class="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors text-blue-600 dark:text-blue-400">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    <span class="hidden lg:inline text-xs font-medium">Telefona Kur</span>
+                </button>
+                <button onclick="openLegalModal('kvkk')" class="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors text-gray-600 dark:text-gray-400">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span class="hidden lg:inline text-xs font-medium">KVKK & Gizlilik</span>
+                </button>
+                <button onclick="openLegalModal('contact5651')" class="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors text-gray-600 dark:text-gray-400">
+                    <i data-lucide="flag" class="w-5 h-5"></i>
+                    <span class="hidden lg:inline text-xs font-medium">Uyar-Kaldır (5651)</span>
+                </button>
+                <button onclick="toggleDarkMode()" class="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors">
+                    <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-yellow-400"></i>
+                    <span class="hidden lg:inline text-xs dark:hidden">Karanlık Mod</span>
+                    <span class="hidden lg:dark:inline text-xs">Aydınlık Mod</span>
+                </button>
+                <button onclick="handleLogout()" class="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 transition-colors">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span class="hidden lg:inline text-xs font-semibold">Çıkış Yap</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MOBİL ÜST BAR -->
+        <header class="md:hidden sticky top-0 z-30 bg-white/95 dark:bg-black/95 backdrop-blur border-b border-gray-200 dark:border-zinc-800 px-3 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center text-white">
+                    <i data-lucide="laugh" class="w-4 h-4"></i>
+                </div>
+                <span class="font-logo text-xl font-bold tracking-tight sm-gradient-text">ShareMemes</span>
+            </div>
+            <div class="flex items-center gap-1">
+                <button onclick="toggleWakeLock()" id="mob-wakelock-btn" class="p-2 rounded-lg text-gray-500" title="Ekranı Açık Tut">
+                    <i data-lucide="sun-medium" class="w-5 h-5"></i>
+                </button>
+                <button onclick="openInstallModal()" class="p-2 rounded-lg text-blue-500" title="Telefona Kur">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                </button>
+                <button onclick="openCreateModal()" class="p-2"><i data-lucide="plus-square" class="w-6 h-6"></i></button>
+                <button onclick="toggleDarkMode()" class="p-2">
+                    <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-yellow-400"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ANA İÇERİK -->
+        <main class="md:ml-20 lg:ml-64 pb-20 md:pb-12 pt-4 md:pt-8 px-2 sm:px-6">
+            <div class="max-w-[470px] mx-auto" id="main-container">
+
+                <!-- SEKME: ANA SAYFA (FEED) -->
+                <section id="tab-home" class="space-y-6">
+                    <!-- Hikayeler (Sadece Giriş Yapan Kullanıcı) -->
+                    <div class="bg-white dark:bg-black md:border border-gray-200 dark:border-zinc-800 md:rounded-lg px-4 py-3 flex items-center gap-4 overflow-x-auto no-scrollbar">
+                        <div onclick="openCreateModal()" class="flex flex-col items-center gap-1.5 cursor-pointer flex-shrink-0">
+                            <div class="relative">
+                                <img id="story-self-avatar" src="" class="w-14 h-14 rounded-full object-cover border border-gray-200 dark:border-zinc-700" alt="Sen">
+                                <div class="absolute bottom-0 right-0 bg-[#0095f6] text-white rounded-full p-0.5 border-2 border-white dark:border-black">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </div>
+                            </div>
+                            <span class="text-[11px] text-gray-500">Paylaş</span>
+                        </div>
+                        <div class="text-xs text-gray-400 italic pl-2">Paylaşım yaptığında burada görünür.</div>
+                    </div>
+
+                    <!-- Gönderi Akışı -->
+                    <div id="feed-container" class="space-y-6">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </section>
+
+                <!-- SEKME: KEŞFET -->
+                <section id="tab-explore" class="hidden max-w-4xl mx-auto">
+                    <h2 class="text-lg font-semibold mb-4 px-2">Keşfet</h2>
+                    <div id="explore-grid" class="grid grid-cols-3 gap-1 sm:gap-2"></div>
+                </section>
+
+                <!-- SEKME: PROFİL -->
+                <section id="tab-profile" class="hidden max-w-4xl mx-auto">
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-12 px-4 py-6 border-b border-gray-200 dark:border-zinc-800">
+                        <img id="profile-avatar-img" src="" class="w-24 h-24 sm:w-36 sm:h-36 rounded-full object-cover border border-gray-200 dark:border-zinc-800" alt="Profil">
+                        <div class="flex-1 text-center sm:text-left space-y-4 w-full">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                                <h2 id="profile-username-txt" class="text-xl font-normal"></h2>
+                                <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                                    <button onclick="openEditProfileModal()" class="px-4 py-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg text-sm font-semibold transition-colors">
+                                        Profili düzenle
+                                    </button>
+                                    <button onclick="openLegalModal('kvkk')" class="p-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg" title="KVKK ve Gizlilik">
+                                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                                    </button>
+                                    <button onclick="handleLogout()" class="md:hidden p-1.5 bg-red-50 dark:bg-red-950/30 text-red-600 rounded-lg" title="Çıkış Yap">
+                                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-center sm:justify-start gap-8 text-sm">
+                                <div><span class="font-semibold" id="profile-post-count">0</span> gönderi</div>
+                                <div><span class="font-semibold">0</span> takipçi</div>
+                                <div><span class="font-semibold">0</span> takip</div>
+                            </div>
+
+                            <div>
+                                <div id="profile-fullname-txt" class="font-semibold text-sm"></div>
+                                <p id="profile-bio-txt" class="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-line mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profil Alt Sekmeleri -->
+                    <div class="flex justify-center gap-12 border-b border-gray-200 dark:border-zinc-800 mb-4">
+                        <button onclick="switchProfileSubTab('posts')" id="subtab-posts" class="py-3 border-t border-black dark:border-white -mt-px text-xs font-semibold tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="grid" class="w-3.5 h-3.5"></i> GÖNDERİLER
+                        </button>
+                        <button onclick="switchProfileSubTab('saved')" id="subtab-saved" class="py-3 border-t border-transparent -mt-px text-gray-500 text-xs font-semibold tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> KAYDEDİLENLER
+                        </button>
+                    </div>
+
+                    <div id="profile-grid" class="grid grid-cols-3 gap-1 sm:gap-2"></div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- MOBİL ALT NAVİGASYON -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-black border-t border-gray-200 dark:border-zinc-800 h-12 flex items-center justify-around z-40">
+            <button onclick="switchTab('home')" id="nav-mob-home" class="p-2"><i data-lucide="home" class="w-6 h-6"></i></button>
+            <button onclick="switchTab('explore')" id="nav-mob-explore" class="p-2 text-gray-500"><i data-lucide="compass" class="w-6 h-6"></i></button>
+            <button onclick="openCreateModal()" class="p-2"><i data-lucide="plus-square" class="w-6 h-6"></i></button>
+            <button onclick="switchTab('profile')" id="nav-mob-profile" class="p-2">
+                <img id="mob-nav-avatar" src="" class="w-6 h-6 rounded-full object-cover border border-gray-300 dark:border-zinc-700" alt="Profil">
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== MODAL: YENİ GÖNDERİ OLUŞTUR ==================== -->
+    <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-xl w-full max-w-md overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-zinc-800">
+                <h3 class="font-semibold text-sm">Yeni gönderi oluştur</h3>
+                <button onclick="closeCreateModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="createPostForm" onsubmit="handleCreatePost(event)" class="p-4 space-y-3">
+                <div class="w-full h-56 rounded-lg bg-gray-100 dark:bg-zinc-800 flex flex-col items-center justify-center overflow-hidden relative border border-dashed border-gray-300 dark:border-zinc-700">
+                    <i data-lucide="image" class="w-10 h-10 text-gray-400 mb-2"></i>
+                    <p class="text-xs text-gray-500">Meme / fotoğraf seç veya URL yapıştır</p>
+                    <img id="imagePreview" class="hidden w-full h-full object-cover absolute inset-0" alt="Önizleme">
+                </div>
+                <input type="file" id="postFileInput" accept="image/*" onchange="previewFile(this, 'imagePreview', (d)=> selectedPostFile = d)" 
+                    class="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 dark:file:bg-zinc-800 dark:file:text-white">
+                <input type="url" id="postUrlInput" placeholder="Veya görsel URL'si..." oninput="previewUrl(this.value, 'imagePreview', ()=> selectedPostFile = null)"
+                    class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none">
+                <textarea id="postCaptionInput" rows="3" placeholder="Açıklama yaz..." required maxlength="500"
+                    class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none"></textarea>
+                <p class="text-[11px] text-gray-500">Paylaştığınız içeriklerin telif ve yasal sorumluluğu size aittir (5651 sayılı kanun).</p>
+                <button type="submit" class="w-full py-2 sm-blue text-white font-semibold rounded-lg text-sm">Paylaş</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PROFİL DÜZENLE ==================== -->
+    <div id="editProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-xl w-full max-w-md overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-zinc-800">
+                <h3 class="font-semibold text-sm">Profili düzenle</h3>
+                <button onclick="closeEditProfileModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSaveProfile(event)" class="p-4 space-y-3">
+                <div class="flex items-center gap-4">
+                    <img id="editAvatarPreview" src="" class="w-16 h-16 rounded-full object-cover border border-gray-300 dark:border-zinc-700" alt="">
+                    <div class="flex-1 space-y-1">
+                        <input type="file" id="editAvatarFile" accept="image/*" onchange="previewFile(this, 'editAvatarPreview', (d)=> selectedAvatarFile = d)" 
+                            class="w-full text-xs text-gray-500">
+                        <input type="url" id="editAvatarUrl" placeholder="Veya fotoğraf URL'si" oninput="previewUrl(this.value, 'editAvatarPreview', ()=> selectedAvatarFile = null)"
+                            class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Ad Soyad</label>
+                    <input type="text" id="editFullname" required maxlength="50" class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Biyografi</label>
+                    <textarea id="editBio" rows="3" maxlength="200" placeholder="Kendinden bahset..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2 sm-blue text-white font-semibold rounded-lg text-sm">Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ŞİKAYET ET / UYAR-KALDIR (5651) ==================== -->
+    <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-xl w-full max-w-md overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-zinc-800">
+                <h3 class="font-semibold text-sm flex items-center gap-2 text-red-600 dark:text-red-400">
+                    <i data-lucide="flag" class="w-4 h-4"></i> Şikayet Et / Uyar-Kaldır (5651)
+                </h3>
+                <button onclick="closeReportModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSubmitReport(event)" class="p-4 space-y-3">
+                <input type="hidden" id="report-post-id">
+                <p class="text-xs text-gray-600 dark:text-gray-400">
+                    5651 sayılı kanun ve topluluk kuralları kapsamında hukuka aykırı veya rahatsız edici içeriği bildirebilirsiniz.
+                </p>
+                <div>
+                    <label class="block text-xs font-medium mb-1">Bildirim Nedeni</label>
+                    <select id="report-reason" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none">
+                        <option value="Telif Hakkı İhlali">Telif Hakkı İhlali</option>
+                        <option value="Kişilik Haklarına Saldırı / Hakaret">Kişilik Haklarına Saldırı / Hakaret</option>
+                        <option value="Nefret Söylemi / Şiddet">Nefret Söylemi / Şiddet</option>
+                        <option value="Müstehcenlik / Uygunsuz İçerik">Müstehcenlik / Uygunsuz İçerik</option>
+                        <option value="Spam veya Dolandırıcılık">Spam veya Dolandırıcılık</option>
+                        <option value="Diğer Yasadışı İçerik">Diğer Yasadışı İçerik</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1">Ek Açıklama (İsteğe bağlı)</label>
+                    <textarea id="report-details" rows="3" maxlength="300" placeholder="Kısa bir açıklama yazabilirsiniz..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg text-sm transition-colors">
+                    Bildirimi Gönder
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: YASAL METİNLER (KVKK / GİZLİLİK / KOŞULLAR / 5651) ==================== -->
+    <div id="legalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-zinc-800">
+                <h3 id="legalModalTitle" class="font-bold text-base flex items-center gap-2"></h3>
+                <button onclick="closeLegalModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <!-- Sekmeler -->
+            <div class="flex border-b border-gray-200 dark:border-zinc-800 overflow-x-auto no-scrollbar text-xs font-medium">
+                <button onclick="openLegalModal('kvkk')" id="ltab-kvkk" class="px-4 py-2.5 whitespace-nowrap border-b-2">KVKK</button>
+                <button onclick="openLegalModal('privacy')" id="ltab-privacy" class="px-4 py-2.5 whitespace-nowrap border-b-2">Gizlilik</button>
+                <button onclick="openLegalModal('terms')" id="ltab-terms" class="px-4 py-2.5 whitespace-nowrap border-b-2">Koşullar</button>
+                <button onclick="openLegalModal('contact5651')" id="ltab-contact5651" class="px-4 py-2.5 whitespace-nowrap border-b-2">Uyar-Kaldır (5651)</button>
+            </div>
+            <div id="legalModalBody" class="p-5 overflow-y-auto space-y-3 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                <!-- JS ile doldurulacak -->
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+                <span class="text-[11px] text-gray-500">Demo sürümüdür; veriler cihazınızda saklanır.</span>
+                <button onclick="closeLegalModal()" class="px-5 py-2 sm-blue text-white rounded-lg text-sm font-semibold">Anladım</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TELEFONA KUR (PWA) ==================== -->
+    <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-xl w-full max-w-md overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-zinc-800">
+                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="smartphone" class="w-5 h-5 text-blue-500"></i> ShareMemes'i Telefona Kur</h3>
+                <button onclick="closeInstallModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-sm text-gray-700 dark:text-gray-300">
+                <p>ShareMemes'i uygulama gibi kullanmak ve tam ekran erişmek için ana ekranına ekleyebilirsin:</p>
+                <div class="bg-gray-50 dark:bg-zinc-800/70 p-3.5 rounded-lg space-y-1.5">
+                    <h4 class="font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">🍏 iPhone / iPad (Safari)</h4>
+                    <p class="text-xs">1. Alt menüdeki <strong>Paylaş</strong> (kare içinde ok) simgesine dokun.<br>2. Aşağı kaydırıp <strong>"Ana Ekrana Ekle"</strong> seçeneğini seç.<br>3. Sağ üstten <strong>"Ekle"</strong> butonuna bas.</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-zinc-800/70 p-3.5 rounded-lg space-y-1.5">
+                    <h4 class="font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">🤖 Android (Chrome)</h4>
+                    <p class="text-xs">1. Sağ üstteki <strong>Üç Nokta (⋮)</strong> menüsüne dokun.<br>2. <strong>"Ana ekrana ekle"</strong> veya <strong>"Uygulamayı yükle"</strong> seçeneğine bas.<br>3. Onayla ve ana ekrandan aç.</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-lg">
+                    <i data-lucide="sun-medium" class="w-4 h-4 flex-shrink-0"></i>
+                    <span>İpucu: Uygulama içindeki <strong>"Ekranı Açık Tut"</strong> düğmesini açarak telefonunun uyku moduna geçmesini engelleyebilirsin.</span>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-zinc-800 text-right">
+                <button onclick="closeInstallModal()" class="px-5 py-2 sm-blue text-white rounded-lg text-sm font-semibold">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Bildirim -->
+    <div id="toast" class="fixed bottom-16 md:bottom-6 right-6 bg-zinc-900 text-white dark:bg-white dark:text-black px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e5e7eb'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%239ca3af'/%3E%3Cpath d='M18 90c0-18 14-30 32-30s32 12 32 30' fill='%239ca3af'/%3E%3C/svg%3E";
+        const APP_ICON_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%230095f6'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' font-family='sans-serif' font-size='260' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'%3ESM%3C/text%3E%3C/svg%3E";
+
+        // Dinamik PWA Manifest oluşturma
+        (function setupManifest() {
+            try {
+                const manifest = {
+                    name: "ShareMemes",
+                    short_name: "ShareMemes",
+                    description: "Modern ve güvenli meme paylaşım platformu",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#000000",
+                    theme_color: "#0095f6",
+                    icons: [{ src: APP_ICON_SVG, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                document.getElementById('dynamic-manifest').setAttribute('href', url);
+            } catch (err) {
+                console.warn('Manifest oluşturulamadı:', err);
+            }
+        })();
+
+        // XSS Koruması - Kullanıcıdan gelen tüm metinleri güvenli hale getirir
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Güvenli Görsel URL Kontrolü (javascript: protokolünü engeller)
+        function sanitizeUrl(url) {
+            if (!url) return DEFAULT_AVATAR;
+            const trimmed = String(url).trim();
+            if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:image/')) {
+                return trimmed;
+            }
+            return DEFAULT_AVATAR;
+        }
+
+        // Web Crypto API ile SHA-256 Şifre Hashleme (Salt'lı)
+        async function hashPassword(password, salt) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(`${salt}:${password}:ShareMemes_v1`);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function generateSalt() {
+            const arr = new Uint8Array(16);
+            crypto.getRandomValues(arr);
+            return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // LocalStorage Verileri (Tamamen Temiz Başlangıç - Sahte Veri Yok)
+        let users = JSON.parse(localStorage.getItem('sm_users')) || [];
+        let posts = JSON.parse(localStorage.getItem('sm_posts')) || [];
+        let reports = JSON.parse(localStorage.getItem('sm_reports')) || [];
+        let currentUser = localStorage.getItem('sm_current_user') || null;
+        let currentProfileSubTab = 'posts';
+        let isRegisterMode = false;
+        let selectedPostFile = null;
+        let selectedAvatarFile = null;
+
+        // Brute-Force Koruması (Giriş Limiti)
+        const MAX_LOGIN_ATTEMPTS = 5;
+        const LOCKOUT_MS = 60 * 1000;
+        let loginTimerInterval = null;
+
+        function getRateLimit() {
+            return JSON.parse(localStorage.getItem('sm_login_limit')) || { attempts: 0, lockedUntil: 0 };
+        }
+        function setRateLimit(data) {
+            localStorage.setItem('sm_login_limit', JSON.stringify(data));
+        }
+
+        function checkLockoutUI() {
+            const rl = getRateLimit();
+            const btn = document.getElementById('login-submit-btn');
+            const now = Date.now();
+            if (rl.lockedUntil > now) {
+                btn.disabled = true;
+                const secs = Math.ceil((rl.lockedUntil - now) / 1000);
+                showAuthError(`Çok fazla hatalı deneme! Güvenlik nedeniyle ${secs} saniye sonra tekrar deneyin.`);
+                if (!loginTimerInterval) {
+                    loginTimerInterval = setInterval(() => {
+                        const rem = Math.ceil((getRateLimit().lockedUntil - Date.now()) / 1000);
+                        if (rem <= 0) {
+                            clearInterval(loginTimerInterval);
+                            loginTimerInterval = null;
+                            setRateLimit({ attempts: 0, lockedUntil: 0 });
+                            btn.disabled = false;
+                            document.getElementById('auth-error').classList.add('hidden');
+                        } else {
+                            showAuthError(`Çok fazla hatalı deneme! Güvenlik nedeniyle ${rem} saniye sonra tekrar deneyin.`);
+                        }
+                    }, 1000);
+                }
+                return true;
+            }
+            btn.disabled = false;
+            return false;
+        }
+
+        function saveState() {
+            localStorage.setItem('sm_users', JSON.stringify(users));
+            localStorage.setItem('sm_posts', JSON.stringify(posts));
+            localStorage.setItem('sm_reports', JSON.stringify(reports));
+            if (currentUser) localStorage.setItem('sm_current_user', currentUser);
+            else localStorage.removeItem('sm_current_user');
+        }
+
+        function getActiveUserObj() {
+            return users.find(u => u.username === currentUser);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2800);
+        }
+
+        // Tema
+        function initTheme() {
+            const isDark = localStorage.getItem('sm_theme') === 'dark';
+            if (isDark) document.documentElement.classList.add('dark');
+            document.getElementById('theme-color-meta').setAttribute('content', isDark ? '#000000' : '#ffffff');
+        }
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('sm_theme', isDark ? 'dark' : 'light');
+            document.getElementById('theme-color-meta').setAttribute('content', isDark ? '#000000' : '#ffffff');
+        }
+
+        // Ekranı Açık Tutma (Screen Wake Lock API)
+        let wakeLock = null;
+        async function toggleWakeLock() {
+            if (!('wakeLock' in navigator)) {
+                showToast('Tarayıcınız "Ekranı Açık Tut" özelliğini desteklemiyor.');
+                return;
+            }
+            try {
+                if (wakeLock === null) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    updateWakeLockUI(true);
+                    showToast('Ekran açık tutuluyor (uyku modu engellendi).');
+                    wakeLock.addEventListener('release', () => {
+                        wakeLock = null;
+                        updateWakeLockUI(false);
+                    });
+                } else {
+                    await wakeLock.release();
+                    wakeLock = null;
+                    updateWakeLockUI(false);
+                    showToast('Ekranı açık tutma kapatıldı.');
+                }
+            } catch (err) {
+                showToast('Ekranı açık tutma başlatılamadı.');
+            }
+        }
+        function updateWakeLockUI(active) {
+            const badge = document.getElementById('desk-wakelock-badge');
+            const mobBtn = document.getElementById('mob-wakelock-btn');
+            const deskIcon = document.getElementById('desk-wakelock-icon');
+            if (badge) {
+                badge.textContent = active ? 'Açık' : 'Kapalı';
+                badge.className = active
+                    ? 'hidden lg:inline text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-white font-semibold'
+                    : 'hidden lg:inline text-[10px] px-2 py-0.5 rounded-full bg-gray-200 dark:bg-zinc-800';
+            }
+            if (mobBtn) mobBtn.className = active ? 'p-2 rounded-lg text-amber-500 bg-amber-50 dark:bg-amber-950/40' : 'p-2 rounded-lg text-gray-500';
+            if (deskIcon) deskIcon.className = active ? 'w-5 h-5 text-amber-500' : 'w-5 h-5';
+        }
+        document.addEventListener('visibilitychange', async () => {
+            if (wakeLock !== null && document.visibilityState === 'visible') {
+                try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+            }
+        });
+
+        // Auth İşlemleri
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('login-form').classList.toggle('hidden', isRegisterMode);
+            document.getElementById('register-form').classList.toggle('hidden', !isRegisterMode);
+            document.getElementById('auth-switch-text').textContent = isRegisterMode ? 'Hesabın var mı?' : 'Hesabın yok mu?';
+            document.getElementById('auth-switch-btn').textContent = isRegisterMode ? 'Giriş yap' : 'Kaydol';
+            document.getElementById('auth-error').classList.add('hidden');
+            if (!isRegisterMode) checkLockoutUI();
+        }
+
+        function showAuthError(msg) {
+            const err = document.getElementById('auth-error');
+            err.textContent = msg;
+            err.classList.remove('hidden');
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('reg-fullname').value.trim();
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+            const legalChecked = document.getElementById('reg-legal-check').checked;
+
+            if (!legalChecked) {
+                return showAuthError('Lütfen KVKK, Gizlilik Politikası ve Kullanım Koşullarını onaylayın.');
+            }
+            if (password.length < 6) {
+                return showAuthError('Şifre en az 6 karakter olmalıdır.');
+            }
+            if (users.some(u => u.username === username)) {
+                return showAuthError('Bu kullanıcı adı zaten alınmış.');
+            }
+
+            const salt = generateSalt();
+            const passwordHash = await hashPassword(password, salt);
+
+            users.push({
+                username,
+                fullName,
+                salt,
+                passwordHash,
+                bio: '',
+                avatar: DEFAULT_AVATAR,
+                legalAcceptedAt: new Date().toISOString()
+            });
+            currentUser = username;
+            saveState();
+            bootApp();
+            showToast('Hesabın güvenle oluşturuldu! Hoş geldin.');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            if (checkLockoutUI()) return;
+
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const user = users.find(u => u.username === username);
+            let isValid = false;
+            if (user && user.salt && user.passwordHash) {
+                const attemptHash = await hashPassword(password, user.salt);
+                isValid = (attemptHash === user.passwordHash);
+            }
+
+            if (!isValid) {
+                const rl = getRateLimit();
+                rl.attempts += 1;
+                if (rl.attempts >= MAX_LOGIN_ATTEMPTS) {
+                    rl.lockedUntil = Date.now() + LOCKOUT_MS;
+                    setRateLimit(rl);
+                    checkLockoutUI();
+                } else {
+                    setRateLimit(rl);
+                    showAuthError(`Kullanıcı adı veya şifre hatalı. (Kalan hak: ${MAX_LOGIN_ATTEMPTS - rl.attempts})`);
+                }
+                return;
+            }
+
+            setRateLimit({ attempts: 0, lockedUntil: 0 });
+            currentUser = username;
+            saveState();
+            bootApp();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            saveState();
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.title = 'ShareMemes - Giriş Yap';
+            if (wakeLock) { wakeLock.release(); wakeLock = null; updateWakeLockUI(false); }
+        }
+
+        function bootApp() {
+            const userObj = getActiveUserObj();
+            if (!userObj) return handleLogout();
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.title = 'ShareMemes';
+
+            updateUserAvatars(userObj.avatar);
+            switchTab('home');
+            renderFeed();
+            lucide.createIcons();
+        }
+
+        function updateUserAvatars(avatarSrc) {
+            const safeSrc = sanitizeUrl(avatarSrc);
+            ['sidebar-avatar', 'story-self-avatar', 'mob-nav-avatar', 'profile-avatar-img'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = safeSrc;
+            });
+        }
+
+        // Sekme Geçişleri
+        function switchTab(tab) {
+            ['home', 'explore', 'profile'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const d = document.getElementById(`nav-desk-${t}`);
+                if (d) d.classList.remove('font-bold');
+                const m = document.getElementById(`nav-mob-${t}`);
+                if (m && t !== 'profile') m.classList.add('text-gray-500');
+            });
+
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            const activeD = document.getElementById(`nav-desk-${tab}`);
+            if (activeD) activeD.classList.add('font-bold');
+            const activeM = document.getElementById(`nav-mob-${tab}`);
+            if (activeM && tab !== 'profile') activeM.classList.remove('text-gray-500');
+
+            const mc = document.getElementById('main-container');
+            mc.className = (tab === 'home') ? 'max-w-[470px] mx-auto' : 'max-w-4xl mx-auto';
+
+            if (tab === 'home') renderFeed();
+            if (tab === 'explore') renderExplore();
+            if (tab === 'profile') renderProfile();
+        }
+
+        // Akış Render (XSS korumalı)
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            if (posts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 px-6 border border-dashed border-gray-300 dark:border-zinc-800 rounded-xl">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center text-white">
+                            <i data-lucide="laugh" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-1">Henüz Gönderi Yok</h3>
+                        <p class="text-sm text-gray-500 mb-5">İlk meme veya fotoğrafını paylaşarak ShareMemes akışını başlat.</p>
+                        <button onclick="openCreateModal()" class="px-5 py-2 sm-blue text-white text-sm font-semibold rounded-lg">
+                            İlk gönderini paylaş
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = posts.map(post => {
+                const author = users.find(u => u.username === post.username) || { username: post.username, avatar: DEFAULT_AVATAR };
+                const safeAuthor = escapeHTML(author.username);
+                const safeCaption = escapeHTML(post.caption);
+                const safeTime = escapeHTML(post.timestamp);
+                const safeImg = sanitizeUrl(post.image);
+                const safeAvatar = sanitizeUrl(author.avatar);
+                const isLiked = post.likes.includes(currentUser);
+                const isSaved = (post.savedBy || []).includes(currentUser);
+                const isOwner = post.username === currentUser;
+
+                return `
+                    <article class="bg-white dark:bg-black md:border-b border-gray-200 dark:border-zinc-800 pb-4">
+                        <div class="flex items-center justify-between px-2 py-3">
+                            <div class="flex items-center gap-3">
+                                <img src="${safeAvatar}" class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-zinc-800" alt="${safeAuthor}">
+                                <span class="font-semibold text-sm">${safeAuthor}</span>
+                                <span class="text-xs text-gray-400">• ${safeTime}</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="openReportModal(${post.id})" class="text-gray-400 hover:text-amber-500 p-1.5" title="Şikayet Et / Uyar-Kaldır (5651)">
+                                    <i data-lucide="flag" class="w-4 h-4"></i>
+                                </button>
+                                ${isOwner ? `<button onclick="deletePost(${post.id})" class="text-gray-400 hover:text-red-500 p-1.5" title="Gönderiyi sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="relative bg-black rounded-sm md:rounded overflow-hidden cursor-pointer select-none" ondblclick="doubleClickLike(${post.id})">
+                            <img src="${safeImg}" class="w-full max-h-[580px] object-cover" onerror="this.src='https://placehold.co/600x600/27272a/ffffff?text=Görsel+Yüklenemedi'">
+                            <div id="heart-anim-${post.id}" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0">
+                                <i data-lucide="heart" class="w-24 h-24 text-white fill-white drop-shadow-2xl"></i>
+                            </div>
+                        </div>
+
+                        <div class="px-2 pt-3 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <button onclick="toggleLike(${post.id})" class="transition-transform active:scale-75">
+                                        <i data-lucide="heart" class="w-6 h-6 ${isLiked ? 'text-red-500 fill-red-500' : ''}"></i>
+                                    </button>
+                                    <button onclick="document.getElementById('comment-input-${post.id}').focus()">
+                                        <i data-lucide="message-circle" class="w-6 h-6"></i>
+                                    </button>
+                                </div>
+                                <button onclick="toggleSave(${post.id})">
+                                    <i data-lucide="bookmark" class="w-6 h-6 ${isSaved ? 'fill-black dark:fill-white' : ''}"></i>
+                                </button>
+                            </div>
+
+                            <div class="font-semibold text-sm">${post.likes.length} beğenme</div>
+                            <div class="text-sm"><span class="font-semibold mr-1.5">${safeAuthor}</span>${safeCaption}</div>
+
+                            ${post.comments.map(c => `<div class="text-sm"><span class="font-semibold mr-1.5">${escapeHTML(c.user)}</span>${escapeHTML(c.text)}</div>`).join('')}
+
+                            <form onsubmit="addComment(event, ${post.id})" class="flex items-center gap-2 pt-2">
+                                <input type="text" id="comment-input-${post.id}" placeholder="Yorum ekle..." maxlength="300" class="flex-1 bg-transparent text-sm focus:outline-none">
+                                <button type="submit" class="text-[#0095f6] font-semibold text-sm">Paylaş</button>
+                            </form>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleLike(id) {
+            const p = posts.find(x => x.id === id);
+            if (!p) return;
+            const idx = p.likes.indexOf(currentUser);
+            if (idx > -1) p.likes.splice(idx, 1);
+            else p.likes.push(currentUser);
+            saveState();
+            renderFeed();
+        }
+
+        function doubleClickLike(id) {
+            const p = posts.find(x => x.id === id);
+            if (!p) return;
+            if (!p.likes.includes(currentUser)) {
+                p.likes.push(currentUser);
+                saveState();
+                renderFeed();
+            }
+            const el = document.getElementById(`heart-anim-${id}`);
+            if (el) {
+                el.classList.remove('animate-heart-burst');
+                void el.offsetWidth;
+                el.classList.add('animate-heart-burst');
+            }
+        }
+
+        function toggleSave(id) {
+            const p = posts.find(x => x.id === id);
+            if (!p) return;
+            p.savedBy = p.savedBy || [];
+            const idx = p.savedBy.indexOf(currentUser);
+            if (idx > -1) { p.savedBy.splice(idx, 1); showToast('Kaydedilenlerden çıkarıldı.'); }
+            else { p.savedBy.push(currentUser); showToast('Gönderi kaydedildi.'); }
+            saveState();
+            renderFeed();
+        }
+
+        function addComment(e, id) {
+            e.preventDefault();
+            const inp = document.getElementById(`comment-input-${id}`);
+            const text = inp.value.trim();
+            if (!text) return;
+            const p = posts.find(x => x.id === id);
+            p.comments.push({ user: currentUser, text });
+            saveState();
+            renderFeed();
+        }
+
+        function deletePost(id) {
+            posts = posts.filter(x => x.id !== id);
+            saveState();
+            renderFeed();
+            renderProfile();
+            showToast('Gönderi silindi.');
+        }
+
+        // Şikayet Et / Uyar-Kaldır (5651)
+        function openReportModal(postId) {
+            document.getElementById('report-post-id').value = postId;
+            document.getElementById('report-details').value = '';
+            document.getElementById('reportModal').classList.replace('hidden', 'flex');
+            lucide.createIcons();
+        }
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.replace('flex', 'hidden');
+        }
+        function handleSubmitReport(e) {
+            e.preventDefault();
+            const postId = Number(document.getElementById('report-post-id').value);
+            const reason = document.getElementById('report-reason').value;
+            const details = document.getElementById('report-details').value.trim();
+
+            reports.push({
+                id: Date.now(),
+                postId,
+                reporter: currentUser || 'misafir',
+                reason,
+                details,
+                createdAt: new Date().toISOString()
+            });
+            saveState();
+            closeReportModal();
+            showToast('Şikayetiniz kaydedildi. Uyar-kaldır talebiniz incelemeye alındı.');
+        }
+
+        // Keşfet & Profil
+        function renderExplore() {
+            const grid = document.getElementById('explore-grid');
+            if (posts.length === 0) {
+                grid.innerHTML = `<div class="col-span-3 text-center py-12 text-gray-500 text-sm">Keşfedilecek gönderi henüz yok.</div>`;
+                return;
+            }
+            grid.innerHTML = posts.map(p => `
+                <div class="aspect-square bg-zinc-100 dark:bg-zinc-900 overflow-hidden cursor-pointer" onclick="switchTab('home')">
+                    <img src="${sanitizeUrl(p.image)}" class="w-full h-full object-cover hover:opacity-90 transition-opacity">
+                </div>
+            `).join('');
+        }
+
+        function switchProfileSubTab(sub) {
+            currentProfileSubTab = sub;
+            const pBtn = document.getElementById('subtab-posts');
+            const sBtn = document.getElementById('subtab-saved');
+            pBtn.className = sub === 'posts' ? 'py-3 border-t border-black dark:border-white -mt-px text-xs font-semibold tracking-wider flex items-center gap-1.5' : 'py-3 border-t border-transparent -mt-px text-gray-500 text-xs font-semibold tracking-wider flex items-center gap-1.5';
+            sBtn.className = sub === 'saved' ? 'py-3 border-t border-black dark:border-white -mt-px text-xs font-semibold tracking-wider flex items-center gap-1.5' : 'py-3 border-t border-transparent -mt-px text-gray-500 text-xs font-semibold tracking-wider flex items-center gap-1.5';
+            renderProfile();
+        }
+
+        function renderProfile() {
+            const u = getActiveUserObj();
+            if (!u) return;
+            const myPosts = posts.filter(p => p.username === currentUser);
+            const savedPosts = posts.filter(p => (p.savedBy || []).includes(currentUser));
+
+            document.getElementById('profile-username-txt').textContent = u.username;
+            document.getElementById('profile-fullname-txt').textContent = u.fullName;
+            document.getElementById('profile-bio-txt').textContent = u.bio || '';
+            document.getElementById('profile-post-count').textContent = myPosts.length;
+            updateUserAvatars(u.avatar);
+
+            const list = currentProfileSubTab === 'posts' ? myPosts : savedPosts;
+            const grid = document.getElementById('profile-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-3 text-center py-12 text-gray-500 text-sm">${currentProfileSubTab === 'posts' ? 'Henüz gönderi paylaşmadın.' : 'Kaydedilen gönderin yok.'}</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(p => `
+                <div class="aspect-square bg-zinc-100 dark:bg-zinc-900 overflow-hidden cursor-pointer" onclick="switchTab('home')">
+                    <img src="${sanitizeUrl(p.image)}" class="w-full h-full object-cover hover:opacity-90 transition-opacity">
+                </div>
+            `).join('');
+        }
+
+        // Dosya/URL Önizleme Yardımcıları
+        function previewFile(input, imgId, callback) {
+            const file = input.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Sadece görsel dosyaları yüklenebilir.');
+                input.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = e => {
+                callback(e.target.result);
+                const img = document.getElementById(imgId);
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+        function previewUrl(url, imgId, callback) {
+            if (!url) return;
+            callback();
+            const img = document.getElementById(imgId);
+            img.src = sanitizeUrl(url);
+            img.classList.remove('hidden');
+        }
+
+        // Gönderi Oluşturma Modalı
+        function openCreateModal() { document.getElementById('createModal').classList.replace('hidden', 'flex'); }
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.replace('flex', 'hidden');
+            document.getElementById('createPostForm').reset();
+            document.getElementById('imagePreview').classList.add('hidden');
+            selectedPostFile = null;
+        }
+        function handleCreatePost(e) {
+            e.preventDefault();
+            const rawSrc = selectedPostFile || document.getElementById('postUrlInput').value.trim();
+            if (!rawSrc) return showToast('Lütfen bir görsel seç veya URL gir.');
+            const safeSrc = sanitizeUrl(rawSrc);
+            posts.unshift({
+                id: Date.now(),
+                username: currentUser,
+                image: safeSrc,
+                caption: document.getElementById('postCaptionInput').value.trim(),
+                likes: [],
+                savedBy: [],
+                comments: [],
+                timestamp: 'Az önce'
+            });
+            saveState();
+            closeCreateModal();
+            switchTab('home');
+            showToast('Gönderin paylaşıldı!');
+        }
+
+        // Profil Düzenleme Modalı
+        function openEditProfileModal() {
+            const u = getActiveUserObj();
+            document.getElementById('editAvatarPreview').src = sanitizeUrl(u.avatar);
+            document.getElementById('editFullname').value = u.fullName;
+            document.getElementById('editBio').value = u.bio || '';
+            document.getElementById('editAvatarUrl').value = '';
+            selectedAvatarFile = null;
+            document.getElementById('editProfileModal').classList.replace('hidden', 'flex');
+        }
+        function closeEditProfileModal() { document.getElementById('editProfileModal').classList.replace('flex', 'hidden'); }
+        function handleSaveProfile(e) {
+            e.preventDefault();
+            const u = getActiveUserObj();
+            u.fullName = document.getElementById('editFullname').value.trim();
+            u.bio = document.getElementById('editBio').value.trim();
+            const url = document.getElementById('editAvatarUrl').value.trim();
+            if (selectedAvatarFile) u.avatar = selectedAvatarFile;
+            else if (url) u.avatar = sanitizeUrl(url);
+            saveState();
+            closeEditProfileModal();
+            renderProfile();
+            showToast('Profilin güncellendi.');
+        }
+
+        // Yasal Metinler Modalı (KVKK, Gizlilik, Koşullar, 5651)
+        const LEGAL_DOCS = {
+            kvkk: {
+                title: 'KVKK Aydınlatma Metni',
+                icon: 'shield-check',
+                html: `
+                    <p class="font-semibold text-gray-900 dark:text-white">6698 Sayılı Kişisel Verilerin Korunması Kanunu Kapsamında Bilgilendirme</p>
+                    <p>ShareMemes olarak kişisel verilerinizin güvenliğine önem veriyoruz. Bu sürümde girdiğiniz kullanıcı adı, ad soyad, biyografi ve görseller yalnızca <strong>kendi cihazınızın tarayıcı belleğinde (localStorage)</strong> tutulmaktadır.</p>
+                    <p><strong>Önemli Not (Ticari / Herkese Açık Kullanım):</strong> Bu arayüz istemci taraflı bir demo/prototip uygulamasıdır. Gerçek ve herkese açık bir sunucuda yayınlanması halinde; VERBİS kaydı, SSL sertifikası, açık rıza kayıtlarının sunucuda tutulması, IP/trafik loglarının 5651 sayılı kanun uyarınca saklanması ve bir hukuk müşavirinin incelemesi zorunludur.</p>
+                `
+            },
+            privacy: {
+                title: 'Gizlilik Politikası',
+                icon: 'lock',
+                html: `
+                    <p class="font-semibold text-gray-900 dark:text-white">Son Güncelleme: Aralık 2026</p>
+                    <p>ShareMemes demo sürümünde hiçbir veriniz uzak bir sunucuya gönderilmez veya üçüncü şahıslarla paylaşılmaz.</p>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li>Şifreleriniz Web Crypto API (<strong>SHA-256 + Salt</strong>) ile şifrelenerek saklanır.</li>
+                        <li>XSS saldırılarına karşı tüm kullanıcı metinleri filtrelenir.</li>
+                        <li>5 hatalı giriş denemesinde hesabınız 60 saniye geçici olarak kilitlenir.</li>
+                        <li>Tarayıcı verilerinizi temizlediğinizde tüm hesap ve gönderiler kalıcı olarak silinir.</li>
+                    </ul>
+                `
+            },
+            terms: {
+                title: 'Kullanım Koşulları',
+                icon: 'file-text',
+                html: `
+                    <p>ShareMemes'e kaydolarak aşağıdaki kuralları kabul etmiş sayılırsınız:</p>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li>Platformda paylaşılan her türlü görsel, meme ve yorumun telif ve yasal sorumluluğu <strong>içeriği paylaşan kullanıcıya</strong> aittir.</li>
+                        <li>Türkiye Cumhuriyeti yasalarına aykırı, hakaret, nefret söylemi, şiddet veya müstehcenlik içeren paylaşımlar yasaktır.</li>
+                        <li>Kayıt olan kullanıcılar 18 yaşından büyük olduklarını veya yasal velilerinin izniyle hareket ettiklerini beyan eder.</li>
+                    </ul>
+                `
+            },
+            contact5651: {
+                title: 'İletişim & Uyar-Kaldır (5651)',
+                icon: 'flag',
+                html: `
+                    <p><strong>5651 Sayılı Kanun Kapsamında Yer Sağlayıcı Bilgilendirmesi ve Uyar-Kaldır Sistemi:</strong></p>
+                    <p>Hukuka aykırı olduğunu düşündüğünüz veya kişilik/telif haklarınızı ihlal eden herhangi bir gönderinin sağ üst köşesindeki <strong>Bayrak (Şikayet Et)</strong> simgesine tıklayarak anında bildirimde bulunabilirsiniz.</p>
+                    <p>Bu demo sürümünde yapılan bildirimler cihazınızda kayıt altına alınır. Canlı sunucu ortamında bildirimleriniz en geç 24 saat içinde değerlendirilmek üzere yöneticiye iletilmelidir.</p>
+                    <div class="bg-gray-50 dark:bg-zinc-800 p-3 rounded-lg text-xs">
+                        <strong>İletişim E-posta (Örnek):</strong> iletisim@sharememes.example
+                    </div>
+                `
+            }
+        };
+
+        function openLegalModal(tab = 'kvkk') {
+            const doc = LEGAL_DOCS[tab] || LEGAL_DOCS.kvkk;
+            document.getElementById('legalModalTitle').innerHTML = `<i data-lucide="${doc.icon}" class="w-5 h-5 text-[#0095f6]"></i> ${doc.title}`;
+            document.getElementById('legalModalBody').innerHTML = doc.html;
+
+            ['kvkk', 'privacy', 'terms', 'contact5651'].forEach(k => {
+                const el = document.getElementById(`ltab-${k}`);
+                if (!el) return;
+                el.className = (k === tab)
+                    ? 'px-4 py-2.5 whitespace-nowrap border-b-2 border-[#0095f6] text-[#0095f6] font-semibold'
+                    : 'px-4 py-2.5 whitespace-nowrap border-b-2 border-transparent text-gray-500';
+            });
+
+            document.getElementById('legalModal').classList.replace('hidden', 'flex');
+            lucide.createIcons();
+        }
+        function closeLegalModal() { document.getElementById('legalModal').classList.replace('flex', 'hidden'); }
+
+        // Telefona Kur Modalı
+        function openInstallModal() {
+            document.getElementById('installModal').classList.replace('hidden', 'flex');
+            lucide.createIcons();
+        }
+        function closeInstallModal() { document.getElementById('installModal').classList.replace('flex', 'hidden'); }
+
+        window.onload = () => {
+            initTheme();
+            lucide.createIcons();
+            checkLockoutUI();
+            if (currentUser && getActiveUserObj()) bootApp();
+        };
+    </script>
+</body>
+</html>
